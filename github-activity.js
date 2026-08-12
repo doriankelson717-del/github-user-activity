@@ -1,7 +1,8 @@
 const username = process.argv[2];
 
 if (!username) {
-  console.log("Please provide a Github username.");
+  console.log("Please provide a username");
+  console.log("Example: node github-activity.js doriankelson717-del");
   process.exit(1);
 }
 
@@ -18,6 +19,8 @@ async function fetchActivity() {
     if (!response.ok) {
       if (response.status === 404) {
         console.log("User not found.");
+      } else if (response.status === 403) {
+        console.log("API rate limit exceeded. Try again later.");
       } else {
         console.log(`API error: ${response.status}`);
       }
@@ -31,9 +34,11 @@ async function fetchActivity() {
       return;
     }
 
+    const eventsToShow = events.slice(0, 10);
+
     console.log(`Recent activity for ${username}: \n`);
 
-    events.forEach((event) => {
+    eventsToShow.forEach((event) => {
       const repo = event.repo.name;
       const type = event.type;
       const payload = event.payload;
